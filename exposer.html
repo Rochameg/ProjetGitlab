@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GitLab — Présentation complète</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+:root{--orange:#FC6D26;--purple:#6B4FBB;--dark:#0D0D1A;--dark3:#1A1A35;--card:#191930;--border:rgba(255,255,255,0.07);--text:#DDE1F0;--muted:#7A7A9A;--white:#ffffff;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:999;display:flex;align-items:center;justify-content:space-between;padding:14px 48px;background:rgba(10,10,22,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.1rem;color:var(--white);}
+.logo svg{width:30px;height:30px;}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.8rem;font-weight:500;padding:6px 13px;border-radius:20px;transition:all .2s;cursor:pointer;}
+.nav-links a:hover{color:var(--white);background:var(--border);}
+.nav-links a.active{color:var(--white);background:rgba(252,109,38,.15);border:1px solid rgba(252,109,38,.3);}
+.nav-cta{background:linear-gradient(135deg,var(--orange),#d95a18)!important;color:white!important;border-radius:20px!important;}
+
+.page{display:none;}.page.active{display:block;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px 24px 80px;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 15%,rgba(107,79,187,.28) 0%,transparent 65%),radial-gradient(ellipse 50% 40% at 85% 85%,rgba(252,109,38,.14) 0%,transparent 60%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:55px 55px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 20%,transparent 100%);}
+.badge{display:inline-flex;align-items:center;gap:8px;background:rgba(252,109,38,.1);border:1px solid rgba(252,109,38,.25);color:var(--orange);font-size:.76rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:6px 18px;border-radius:20px;margin-bottom:32px;position:relative;z-index:1;}
+.hero h1{font-size:clamp(3rem,7.5vw,6rem);font-weight:900;line-height:1.05;letter-spacing:-3px;position:relative;z-index:1;margin-bottom:24px;color:var(--white);}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--orange) 0%,#f9a060 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:580px;line-height:1.75;position:relative;z-index:1;margin-bottom:52px;}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;margin-bottom:80px;}
+.btn-p{background:linear-gradient(135deg,var(--orange),#d95a18);color:white;padding:13px 30px;border-radius:10px;font-weight:700;font-size:.9rem;border:none;cursor:pointer;transition:all .25s;box-shadow:0 8px 28px rgba(252,109,38,.35);}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(252,109,38,.5);}
+.btn-o{background:transparent;color:var(--text);padding:13px 30px;border-radius:10px;font-weight:600;font-size:.9rem;border:1px solid var(--border);cursor:pointer;transition:all .25s;}
+.btn-o:hover{border-color:var(--orange);color:var(--orange);}
+.hero-stats{display:flex;gap:56px;flex-wrap:wrap;justify-content:center;position:relative;z-index:1;}
+.s-num{font-size:2.2rem;font-weight:900;color:var(--white);}.s-num span{color:var(--orange);}.s-lbl{font-size:.78rem;color:var(--muted);margin-top:4px;}
+
+/* SECTIONS */
+.wrap{max-width:1100px;margin:0 auto;padding:90px 48px;}
+.divider{width:100%;height:1px;background:var(--border);}
+.sec-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9px;background:rgba(252,109,38,.1);border:1px solid rgba(252,109,38,.2);color:var(--orange);font-weight:800;font-size:.85rem;margin-bottom:20px;}
+.sec-title{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:800;letter-spacing:-1px;line-height:1.2;margin-bottom:16px;color:var(--white);}
+.sec-title span{color:var(--orange);}
+.sec-intro{color:var(--muted);font-size:1rem;line-height:1.8;max-width:700px;margin-bottom:48px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px;transition:all .3s;position:relative;overflow:hidden;}
+.card:hover{border-color:rgba(252,109,38,.35);transform:translateY(-3px);}
+.card-icon{font-size:1.8rem;margin-bottom:14px;}.card h3{font-size:.95rem;font-weight:700;margin-bottom:8px;color:var(--white);}.card p{font-size:.84rem;color:var(--muted);line-height:1.7;}
+
+.styled-list{list-style:none;display:flex;flex-direction:column;gap:12px;}
+.styled-list li{display:flex;align-items:flex-start;gap:12px;font-size:.92rem;color:var(--text);line-height:1.65;}
+.styled-list li::before{content:'';display:block;width:7px;height:7px;border-radius:2px;background:var(--orange);flex-shrink:0;margin-top:7px;}
+
+.highlight{background:linear-gradient(135deg,rgba(107,79,187,.12),rgba(252,109,38,.08));border:1px solid rgba(107,79,187,.25);border-radius:16px;padding:28px 32px;margin-top:32px;}
+.highlight p{font-size:.95rem;line-height:1.8;color:var(--text);}.highlight strong{color:var(--orange);}
+
+/* VS */
+.vs-wrap{display:grid;grid-template-columns:1fr auto 1fr;gap:24px;align-items:start;margin-top:40px;}
+.vs-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.vs-box h3{font-size:1.05rem;font-weight:800;margin-bottom:16px;color:var(--white);}
+.vs-box.accent{border-color:rgba(252,109,38,.3);background:linear-gradient(135deg,rgba(252,109,38,.06),var(--card));}
+.vs-sep{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.4rem;color:var(--muted);padding-top:40px;}
+
+/* ARCH */
+.arch-steps{display:flex;flex-direction:column;}
+.arch-step{display:flex;gap:20px;padding:22px 0;border-left:2px solid var(--border);margin-left:18px;position:relative;transition:.25s;}
+.arch-step:hover{border-left-color:rgba(252,109,38,.5);}
+.arch-dot{width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--border);position:absolute;left:-6px;top:28px;transition:.25s;}
+.arch-step:hover .arch-dot{background:var(--orange);border-color:var(--orange);}
+.arch-num{width:38px;height:38px;border-radius:9px;flex-shrink:0;background:rgba(107,79,187,.15);border:1px solid rgba(107,79,187,.25);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;color:#c4b5fd;margin-left:16px;}
+.arch-step h4{font-size:.92rem;font-weight:700;color:var(--white);margin-bottom:6px;}.arch-step p{font-size:.83rem;color:var(--muted);line-height:1.65;}
+
+/* PIPELINE */
+.pipeline-wrap{background:var(--dark3);border:1px solid var(--border);border-radius:18px;padding:36px;margin-top:40px;overflow-x:auto;}
+.pipeline{display:flex;align-items:flex-start;min-width:680px;}
+.p-step{flex:1;text-align:center;position:relative;}
+.p-step:not(:last-child)::after{content:'';position:absolute;top:26px;right:-24px;width:48px;height:2px;background:linear-gradient(90deg,var(--orange),rgba(252,109,38,.1));}
+.p-ico{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 12px;position:relative;z-index:1;border:2px solid rgba(252,109,38,.25);}
+.p-step h4{font-size:.82rem;font-weight:700;margin-bottom:5px;color:var(--white);}.p-step p{font-size:.74rem;color:var(--muted);}
+.p-badge{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:9px;margin-top:9px;}
+
+/* YAML */
+.yaml-wrap{background:#0a0e14;border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden;margin-top:40px;}
+.yaml-bar{background:var(--dark3);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.dots{display:flex;gap:7px;}.dot{width:11px;height:11px;border-radius:50%;}
+.yaml-bar span{font-size:.78rem;color:var(--muted);font-family:monospace;}
+.yaml-body{padding:24px;overflow-x:auto;}
+pre{font-family:'Fira Code','Consolas',monospace;font-size:.8rem;line-height:1.85;}
+.cm{color:#586069;}.k{color:#7ee787;}.v{color:#79c0ff;}.s{color:#a5d6ff;}.sym{color:var(--orange);}.stg{color:#f78166;}
+
+/* COLLAB */
+.collab-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px;}
+.collab-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.collab-box h3{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.collab-box h3 span{font-size:1.4rem;}
+
+/* SEC CARDS */
+.sec-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:40px;}
+.sec-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;text-align:center;transition:.3s;}
+.sec-card:hover{border-color:rgba(107,79,187,.4);transform:translateY(-3px);}
+.sec-card .ico{font-size:2rem;margin-bottom:10px;}.sec-card h4{font-size:.88rem;font-weight:700;color:var(--white);margin-bottom:7px;}.sec-card p{font-size:.79rem;color:var(--muted);line-height:1.6;}
+
+/* K8S */
+.k8s-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;}
+.k8s-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+.k8s-card .num{font-size:2.2rem;font-weight:900;color:rgba(107,79,187,.35);margin-bottom:10px;}
+.k8s-card h4{font-size:.9rem;font-weight:700;color:var(--white);margin-bottom:8px;}.k8s-card p{font-size:.82rem;color:var(--muted);line-height:1.65;}
+
+/* TABLE */
+.roles-table{width:100%;border-collapse:collapse;margin-top:40px;}
+.roles-table th{background:rgba(107,79,187,.15);color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:12px 18px;text-align:left;border-bottom:1px solid var(--border);}
+.roles-table td{padding:14px 18px;font-size:.86rem;border-bottom:1px solid var(--border);color:var(--text);}
+.roles-table tr:hover td{background:rgba(255,255,255,.02);}
+.role-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:.73rem;font-weight:700;}
+.r1{background:rgba(252,109,38,.15);color:var(--orange);}.r2{background:rgba(107,79,187,.15);color:#c4b5fd;}.r3{background:rgba(56,189,248,.15);color:#7dd3fc;}.r4{background:rgba(52,211,153,.15);color:#6ee7b7;}.r5{background:rgba(255,255,255,.06);color:var(--muted);}
+
+/* CASE */
+.case-steps{display:flex;flex-direction:column;margin-top:40px;}
+.cs{display:flex;gap:20px;padding:22px;border-left:2px solid var(--border);margin-left:20px;position:relative;transition:.3s;}
+.cs:hover{border-left-color:var(--orange);}
+.cs-dot{width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--border);position:absolute;left:-6px;top:30px;transition:.3s;}
+.cs:hover .cs-dot{background:var(--orange);border-color:var(--orange);}
+.cs-num{width:38px;height:38px;border-radius:9px;flex-shrink:0;background:rgba(252,109,38,.1);border:1px solid rgba(252,109,38,.2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.88rem;color:var(--orange);}
+.cs h4{font-size:.92rem;font-weight:700;color:var(--white);margin-bottom:7px;}.cs p{font-size:.84rem;color:var(--muted);line-height:1.65;}
+
+/* BENTO */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px;}
+.b-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px;transition:.3s;}
+.b-card:hover{border-color:rgba(252,109,38,.3);transform:translateY(-3px);}
+.b-card.wide{grid-column:span 2;}
+.b-n{font-size:2.8rem;font-weight:900;color:rgba(252,109,38,.18);line-height:1;margin-bottom:10px;}
+.b-card h3{font-size:.95rem;font-weight:700;color:var(--white);margin-bottom:9px;}.b-card p{font-size:.83rem;color:var(--muted);line-height:1.65;}
+
+/* CONCLUSION */
+.conclusion-banner{margin:0 48px 80px;background:linear-gradient(135deg,rgba(107,79,187,.14),rgba(252,109,38,.09));border:1px solid rgba(107,79,187,.3);border-radius:22px;padding:64px;text-align:center;}
+.conclusion-banner h2{font-size:2.2rem;font-weight:900;letter-spacing:-1px;color:var(--white);margin-bottom:20px;}
+.conclusion-banner h2 span{color:var(--orange);}
+.conclusion-banner p{color:var(--muted);font-size:1rem;max-width:620px;margin:0 auto 40px;line-height:1.8;}
+.tags{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;}
+.tag{background:rgba(255,255,255,.05);border:1px solid var(--border);padding:7px 17px;border-radius:18px;font-size:.82rem;font-weight:600;transition:.2s;cursor:default;}
+.tag:hover{background:rgba(252,109,38,.1);border-color:rgba(252,109,38,.35);color:var(--orange);}
+
+/* TEAM */
+.team-hero{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:150px 24px 60px;position:relative;overflow:hidden;}
+.team-hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 65% 65% at 50% 30%,rgba(107,79,187,.22) 0%,transparent 70%);}
+.team-hero h1{font-size:clamp(1.8rem,4.5vw,3.2rem);font-weight:900;letter-spacing:-1.5px;position:relative;z-index:1;color:var(--white);}
+.team-hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--orange),#f9a060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.team-hero p{color:var(--muted);font-size:1rem;margin-top:14px;position:relative;z-index:1;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:1100px;margin:0 auto;padding:0 48px 90px;}
+.m-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:34px 24px;text-align:center;transition:.3s;position:relative;overflow:hidden;}
+.m-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),var(--purple));}
+.m-card:hover{transform:translateY(-5px);border-color:rgba(107,79,187,.35);box-shadow:0 18px 55px rgba(0,0,0,.45);}
+.m-avatar{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:white;border:3px solid var(--border);}
+.m-name{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:6px;}
+.m-role{font-size:.76rem;font-weight:600;color:var(--orange);background:rgba(252,109,38,.1);border:1px solid rgba(252,109,38,.2);display:inline-block;padding:4px 12px;border-radius:10px;margin-bottom:13px;}
+.m-desc{font-size:.81rem;color:var(--muted);line-height:1.65;}
+.m-placeholder{color:rgba(255,255,255,.13);font-style:italic;}
+
+@media(max-width:800px){
+  nav{padding:13px 18px;}.nav-links{display:none;}
+  .wrap{padding:60px 20px;}
+  .two-col,.collab-grid,.vs-wrap,.k8s-grid{grid-template-columns:1fr;}
+  .bento{grid-template-columns:1fr;}.b-card.wide{grid-column:span 1;}
+  .conclusion-banner{margin:0 18px 60px;padding:36px 22px;}
+  .team-grid{padding:0 18px 60px;}.vs-sep{display:none;}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 30 28" fill="none"><path d="M15 27.047L20.6 10.368H9.4L15 27.047Z" fill="#FC6D26"/><path d="M15 27.047L9.4 10.368H1.9L15 27.047Z" fill="#FCA326"/><path d="M1.9 10.368L.07 15.895a1.22 1.22 0 0 0 .444 1.365L15 27.047 1.9 10.368Z" fill="#E24329"/><path d="M1.9 10.368H9.4L6.3 1.05a.61.61 0 0 0-1.158 0L1.9 10.368Z" fill="#FC6D26"/><path d="M15 27.047L20.6 10.368H28.1L15 27.047Z" fill="#FCA326"/><path d="M28.1 10.368L29.93 15.895a1.22 1.22 0 0 1-.444 1.365L15 27.047 28.1 10.368Z" fill="#E24329"/><path d="M28.1 10.368H20.6l3.1-9.318a.61.61 0 0 1 1.158 0L28.1 10.368Z" fill="#FC6D26"/></svg>
+    GitLab
+  </div>
+  <div class="nav-links">
+    <a onclick="showPage('main')" class="active" id="nav-main">Présentation</a>
+    <a onclick="showPage('main');setTimeout(()=>go('s3'),80)">DevOps</a>
+    <a onclick="showPage('main');setTimeout(()=>go('s7'),80)">CI</a>
+    <a onclick="showPage('main');setTimeout(()=>go('s8'),80)">CD</a>
+    <a onclick="showPage('main');setTimeout(()=>go('s11'),80)">Sécurité</a>
+    <a onclick="showPage('team')" class="nav-cta" id="nav-team">Équipe</a>
+  </div>
+</nav>
+
+<!-- ═══ PAGE PRINCIPALE ═══ -->
+<div id="page-main" class="page active">
+
+<div class="hero">
+  <div class="hero-bg"></div><div class="hero-grid"></div>
+  <div class="badge">✦ Présentation DE GitLab CI</div>
+  <h1>La plateforme qui réunit<br><em>tout le cycle logiciel</em></h1>
+  <p class="hero-sub">GitLab accompagne chaque projet depuis la première ligne de code jusqu'à la mise en production — en automatisant, sécurisant et centralisant chaque étape.</p>
+  <div class="hero-btns">
+    <button class="btn-p" onclick="go('s1')">Commencer la lecture</button>
+    <button class="btn-o" onclick="showPage('team')">Notre équipe →</button>
+  </div>
+  <div class="hero-stats">
+    <div><div class="s-num">30<span>M+</span></div><div class="s-lbl">Développeurs</div></div>
+    <div><div class="s-num"><span>16</span></div><div class="s-lbl">Sections</div></div>
+    <div><div class="s-num">1</div><div class="s-lbl">Plateforme unifiée</div></div>
+  </div>
+</div>
+
+<!-- S1 -->
+<div class="divider"></div>
+<div class="wrap" id="s1">
+  <div class="sec-num">01</div>
+  <h2 class="sec-title">Introduction : Pourquoi parler de <span>GitLab</span> ?</h2>
+  <p class="sec-intro">Aujourd'hui, le développement logiciel ne consiste plus seulement à écrire du code. Une application moderne doit répondre à plusieurs exigences simultanées.</p>
+  <div class="two-col">
+    <ul class="styled-list">
+      <li>Testée automatiquement à chaque modification</li>
+      <li>Sécurisée tout au long de son cycle de vie</li>
+      <li>Déployée rapidement et de manière fiable</li>
+      <li>Maintenable dans le temps par les équipes</li>
+    </ul>
+    <div class="highlight" style="margin-top:0">
+      <p>C'est dans cette logique que s'inscrit GitLab : une plateforme DevOps complète qui accompagne un projet logiciel depuis la <strong>première ligne de code jusqu'à sa mise en production</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<!-- S2 -->
+<div class="divider"></div>
+<div class="wrap" id="s2">
+  <div class="sec-num">02</div>
+  <h2 class="sec-title">Qu'est-ce que <span>GitLab</span> ?</h2>
+  <p class="sec-intro">GitLab est une plateforme collaborative basée sur Git qui permet de gérer l'ensemble du cycle de vie d'un projet logiciel. Elle ne se limite pas au stockage du code.</p>
+  <div class="card-grid">
+    <div class="card"><div class="card-icon">📁</div><h3>Gestion des versions</h3><p>Suivi complet de l'historique avec branches, tags et merges.</p></div>
+    <div class="card"><div class="card-icon">📋</div><h3>Planification des tâches</h3><p>Issues, milestones et boards pour travailler en mode agile.</p></div>
+    <div class="card"><div class="card-icon">🔄</div><h3>Intégration continue</h3><p>Tests automatiques déclenchés à chaque modification du code.</p></div>
+    <div class="card"><div class="card-icon">🚀</div><h3>Déploiement continu</h3><p>Livraison automatisée en production après validation des tests.</p></div>
+    <div class="card"><div class="card-icon">🛡️</div><h3>Analyse de sécurité</h3><p>Scan des vulnérabilités intégré dans le pipeline CI/CD.</p></div>
+    <div class="card"><div class="card-icon">📊</div><h3>Suivi des performances</h3><p>Métriques et dashboards pour monitorer les applications.</p></div>
+  </div>
+  <div class="highlight">
+    <p>GitLab regroupe dans <strong>un seul outil</strong> ce que plusieurs logiciels différents faisaient auparavant. Cette centralisation simplifie le travail des équipes et améliore la productivité.</p>
+  </div>
+</div>
+
+<!-- S3 -->
+<div class="divider"></div>
+<div class="wrap" id="s3">
+  <div class="sec-num">03</div>
+  <h2 class="sec-title">La philosophie <span>DevOps</span></h2>
+  <p class="sec-intro">Pour comprendre GitLab, il faut comprendre le DevOps. Traditionnellement, développeurs et équipes d'exploitation travaillaient en silos, créant conflits et retards.</p>
+  <div class="two-col">
+    <div>
+      <p style="font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Avant le DevOps</p>
+      <ul class="styled-list">
+        <li>Développeurs et Ops travaillaient séparément</li>
+        <li>Conflits fréquents entre les équipes</li>
+        <li>Délais importants entre dev et production</li>
+        <li>Erreurs coûteuses découvertes tard</li>
+      </ul>
+    </div>
+    <div>
+      <p style="font-size:.85rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Avec le DevOps (GitLab)</p>
+      <ul class="styled-list">
+        <li>Automatisation complète des processus</li>
+        <li>Réduction des erreurs humaines</li>
+        <li>Accélération de la mise en production</li>
+        <li>Amélioration continue de la qualité</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight"><p>GitLab applique cette philosophie en <strong>intégrant tous les outils nécessaires dans une seule plateforme</strong>, supprimant les frictions entre les équipes.</p></div>
+</div>
+
+<!-- S4 -->
+<div class="divider"></div>
+<div class="wrap" id="s4">
+  <div class="sec-num">04</div>
+  <h2 class="sec-title">Git <span>vs</span> GitLab : Comprendre la différence</h2>
+  <p class="sec-intro">Git et GitLab sont souvent confondus. Pourtant, ils ne jouent pas le même rôle.</p>
+  <div class="vs-wrap">
+    <div class="vs-box">
+      <h3>🔧 Git</h3>
+      <ul class="styled-list">
+        <li>Système de gestion de versions distribué</li>
+        <li>Suit les modifications d'un projet dans le temps</li>
+        <li>Permet de revenir à une version précédente</li>
+        <li>Fonctionne principalement en ligne de commande</li>
+        <li>Pas d'interface de gestion d'équipe avancée</li>
+      </ul>
+    </div>
+    <div class="vs-sep">VS</div>
+    <div class="vs-box accent">
+      <h3>🦊 GitLab</h3>
+      <ul class="styled-list">
+        <li>Repose sur Git et l'enrichit d'une couche complète</li>
+        <li>Interface web intuitive et moderne</li>
+        <li>Gestion des utilisateurs et des permissions</li>
+        <li>Outils de revue de code collaboratifs</li>
+        <li>Pipelines CI/CD et automatisation avancée</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight" style="margin-top:24px"><p><strong>Git est le moteur technique</strong>, tandis que <strong>GitLab est l'environnement complet</strong> qui exploite ce moteur pour les équipes professionnelles.</p></div>
+</div>
+
+<!-- S5 -->
+<div class="divider"></div>
+<div class="wrap" id="s5">
+  <div class="sec-num">05</div>
+  <h2 class="sec-title">L'architecture de <span>GitLab</span></h2>
+  <p class="sec-intro">GitLab repose sur plusieurs composants clés qui s'articulent ensemble pour former une plateforme cohérente.</p>
+  <div class="arch-steps">
+    <div class="arch-step"><div class="arch-dot"></div><div class="arch-num">1</div><div><h4>Le serveur GitLab</h4><p>Héberge les projets, les dépôts et les configurations. C'est le cœur de la plateforme, accessible via une interface web ou des API.</p></div></div>
+    <div class="arch-step"><div class="arch-dot"></div><div class="arch-num">2</div><div><h4>Les dépôts Git</h4><p>Contiennent le code source du projet et son historique complet. Chaque projet dispose de son propre dépôt versionné.</p></div></div>
+    <div class="arch-step"><div class="arch-dot"></div><div class="arch-num">3</div><div><h4>GitLab Runner</h4><p>Agent chargé d'exécuter automatiquement les tâches définies dans le pipeline CI/CD.</p></div></div>
+    <div class="arch-step"><div class="arch-dot"></div><div class="arch-num">4</div><div><h4>Les pipelines CI/CD</h4><p>Automatisent les étapes comme la compilation, les tests et le déploiement, définis via <code style="color:var(--orange)">.gitlab-ci.yml</code>.</p></div></div>
+    <div class="arch-step"><div class="arch-dot"></div><div class="arch-num">5</div><div><h4>Le Container Registry</h4><p>Stocke les images Docker utilisées pour le déploiement, intégré nativement à la plateforme.</p></div></div>
+  </div>
+  <div class="highlight"><p>Cette architecture permet une <strong>automatisation complète du cycle logiciel</strong>, de la première ligne de code jusqu'au serveur de production.</p></div>
+</div>
+
+<!-- S6 -->
+<div class="divider"></div>
+<div class="wrap" id="s6">
+  <div class="sec-num">06</div>
+  <h2 class="sec-title">GitLab Runner : Le <span>moteur de l'automatisation</span></h2>
+  <p class="sec-intro">Le GitLab Runner joue un rôle central dans l'exécution des pipelines. C'est l'agent qui concrétise chaque instruction de votre configuration CI/CD.</p>
+  <div class="two-col">
+    <div>
+      <p style="font-size:.85rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Responsabilités</p>
+      <ul class="styled-list">
+        <li>Compiler le code source du projet</li>
+        <li>Lancer les suites de tests automatisés</li>
+        <li>Générer des artefacts de build</li>
+        <li>Déployer l'application sur les serveurs cibles</li>
+      </ul>
+    </div>
+    <div>
+      <p style="font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;">Environnements supportés</p>
+      <ul class="styled-list">
+        <li>Machine locale du développeur</li>
+        <li>Serveur distant dédié ou mutualisé</li>
+        <li>Environnement Docker conteneurisé</li>
+        <li>Cluster Kubernetes en production</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight"><p>Cette polyvalence rend GitLab <strong>flexible et adaptable</strong> à tous les environnements, de la startup au grand groupe international.</p></div>
+</div>
+
+<!-- S7 -->
+<div class="divider"></div>
+<div class="wrap" id="s7">
+  <div class="sec-num">07</div>
+  <h2 class="sec-title">Intégration Continue <span>(CI)</span></h2>
+  <p class="sec-intro">L'intégration continue consiste à tester automatiquement chaque modification du code. Lorsqu'un développeur effectue un push, le pipeline se déclenche immédiatement.</p>
+  <div class="pipeline-wrap">
+    <p style="font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:24px;">Déclenchement automatique sur chaque push</p>
+    <div class="pipeline">
+      <div class="p-step"><div class="p-ico" style="background:rgba(56,189,248,.1)">📤</div><h4>Push</h4><p>Développeur envoie ses modifications</p><span class="p-badge" style="background:rgba(56,189,248,.1);color:#7dd3fc">Trigger</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(252,109,38,.1)">⚙️</div><h4>Compilation</h4><p>Le code est compilé automatiquement</p><span class="p-badge" style="background:rgba(252,109,38,.1);color:#fca26a">Build</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(107,79,187,.1)">🧪</div><h4>Tests unitaires</h4><p>Vérification de chaque composant</p><span class="p-badge" style="background:rgba(107,79,187,.1);color:#c4b5fd">Tests</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(52,211,153,.1)">✅</div><h4>Qualité</h4><p>Contrôles de qualité du code</p><span class="p-badge" style="background:rgba(52,211,153,.1);color:#6ee7b7">Lint</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(249,115,22,.1)">📊</div><h4>Rapport</h4><p>Résultats envoyés à l'équipe</p><span class="p-badge" style="background:rgba(249,115,22,.1);color:#fdba74">Notify</span></div>
+    </div>
+  </div>
+  <div class="highlight"><p>L'objectif est d'<strong>intégrer régulièrement le travail de tous les développeurs</strong>, détecter les erreurs au plus tôt et éviter les problèmes coûteux en production.</p></div>
+</div>
+
+<!-- S8 -->
+<div class="divider"></div>
+<div class="wrap" id="s8">
+  <div class="sec-num">08</div>
+  <h2 class="sec-title">Déploiement Continu <span>(CD)</span></h2>
+  <p class="sec-intro">Le déploiement continu va encore plus loin. Si toutes les étapes de test sont validées, l'application est mise en ligne automatiquement.</p>
+  <div class="pipeline-wrap">
+    <p style="font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:24px;">Pipeline complet CI → CD</p>
+    <div class="pipeline">
+      <div class="p-step"><div class="p-ico" style="background:rgba(107,79,187,.1)">✅</div><h4>CI validée</h4><p>Tous les tests sont passés</p><span class="p-badge" style="background:rgba(107,79,187,.1);color:#c4b5fd">OK</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(56,189,248,.1)">📦</div><h4>Build image</h4><p>Image applicative générée</p><span class="p-badge" style="background:rgba(56,189,248,.1);color:#7dd3fc">Docker</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(252,109,38,.1)">🌐</div><h4>Staging</h4><p>Déploiement en pré-production</p><span class="p-badge" style="background:rgba(252,109,38,.1);color:#fca26a">Test</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(236,72,153,.1)">👁️</div><h4>Validation</h4><p>Approbation manuelle ou auto</p><span class="p-badge" style="background:rgba(236,72,153,.1);color:#f9a8d4">Review</span></div>
+      <div class="p-step"><div class="p-ico" style="background:rgba(52,211,153,.1)">🚀</div><h4>Production</h4><p>Déploiement automatique</p><span class="p-badge" style="background:rgba(52,211,153,.1);color:#6ee7b7">Live</span></div>
+    </div>
+  </div>
+  <div class="highlight"><p>Dans certaines entreprises, une <strong>nouvelle version peut être déployée plusieurs fois par jour</strong>. Le CD réduit le temps entre le développement et la valeur livrée aux utilisateurs.</p></div>
+</div>
+
+<!-- S9 -->
+<div class="divider"></div>
+<div class="wrap" id="s9">
+  <div class="sec-num">09</div>
+  <h2 class="sec-title">Le fichier <span>.gitlab-ci.yml</span></h2>
+  <p class="sec-intro">Placé à la racine du projet, ce fichier définit les étapes du pipeline, les scripts à exécuter et l'ordre des opérations. C'est la source de vérité du CI/CD.</p>
+  <div class="two-col" style="margin-bottom:0">
+    <ul class="styled-list">
+      <li>Définit les stages (build, test, deploy…)</li>
+      <li>Spécifie les scripts shell à chaque étape</li>
+      <li>Contrôle l'ordre et les dépendances entre jobs</li>
+      <li>Conditionne l'exécution (branch, tag, schedule…)</li>
+      <li>Versionné avec le code — historique complet</li>
+    </ul>
+    <div class="highlight" style="margin-top:0"><p>Chaque modification du fichier peut <strong>adapter le comportement du pipeline</strong>. Il est versionné avec le code, garantissant une traçabilité totale.</p></div>
+  </div>
+  <div class="yaml-wrap">
+    <div class="yaml-bar"><div class="dots"><div class="dot" style="background:#ff5f56"></div><div class="dot" style="background:#ffbd2e"></div><div class="dot" style="background:#27c93f"></div></div><span>.gitlab-ci.yml</span><span></span></div>
+    <div class="yaml-body"><pre><span class="cm"># ─── Définition des étapes ──────────────────</span>
+<span class="k">stages</span><span class="sym">:</span>
+  <span class="sym">-</span> <span class="stg">build</span>
+  <span class="sym">-</span> <span class="stg">test</span>
+  <span class="sym">-</span> <span class="stg">security</span>
+  <span class="sym">-</span> <span class="stg">deploy</span>
+
+<span class="cm"># ─── BUILD ──────────────────────────────────</span>
+<span class="k">compile:app</span><span class="sym">:</span>
+  <span class="k">stage</span><span class="sym">:</span>  <span class="s">build</span>
+  <span class="k">image</span><span class="sym">:</span>  <span class="s">node:18-alpine</span>
+  <span class="k">script</span><span class="sym">:</span>
+    <span class="sym">-</span> <span class="s">npm ci</span>
+    <span class="sym">-</span> <span class="s">npm run build</span>
+  <span class="k">artifacts</span><span class="sym">:</span>
+    <span class="k">paths</span><span class="sym">:</span> <span class="sym">[</span><span class="s">dist/</span><span class="sym">]</span>
+
+<span class="cm"># ─── TEST ───────────────────────────────────</span>
+<span class="k">unit:tests</span><span class="sym">:</span>
+  <span class="k">stage</span><span class="sym">:</span>  <span class="s">test</span>
+  <span class="k">script</span><span class="sym">:</span>
+    <span class="sym">-</span> <span class="s">npm test -- --coverage</span>
+  <span class="k">coverage</span><span class="sym">:</span> <span class="s">'/Coverage: \d+\.\d+%/'</span>
+
+<span class="cm"># ─── DEPLOY ─────────────────────────────────</span>
+<span class="k">deploy:production</span><span class="sym">:</span>
+  <span class="k">stage</span><span class="sym">:</span>  <span class="s">deploy</span>
+  <span class="k">environment</span><span class="sym">:</span>
+    <span class="k">name</span><span class="sym">:</span> <span class="s">production</span>
+  <span class="k">only</span><span class="sym">:</span>
+    <span class="sym">-</span> <span class="s">main</span>
+  <span class="k">script</span><span class="sym">:</span>
+    <span class="sym">-</span> <span class="s">./scripts/deploy.sh</span></pre></div>
+  </div>
+</div>
+
+<!-- S10 -->
+<div class="divider"></div>
+<div class="wrap" id="s10">
+  <div class="sec-num">10</div>
+  <h2 class="sec-title">Les fonctionnalités <span>collaboratives</span></h2>
+  <p class="sec-intro">GitLab va bien au-delà du code. Il embarque des outils qui transforment la plateforme en véritable outil de gestion de projet agile.</p>
+  <div class="collab-grid">
+    <div class="collab-box"><h3><span>🔀</span> Merge Requests</h3><p style="font-size:.84rem;color:var(--muted);line-height:1.7;margin-bottom:16px;">Les Merge Requests permettent de proposer des modifications au code de façon structurée et contrôlée.</p><ul class="styled-list"><li>Relecture par d'autres développeurs avant intégration</li><li>Ajout de commentaires et suggestions inline</li><li>Demandes de corrections et discussions contextuelles</li><li>Historique complet des échanges et décisions</li></ul></div>
+    <div class="collab-box"><h3><span>🎫</span> Issue Tracking</h3><p style="font-size:.84rem;color:var(--muted);line-height:1.7;margin-bottom:16px;">GitLab propose un système de gestion des tâches intégré, directement lié au code et aux pipelines.</p><ul class="styled-list"><li>Création de tickets détaillés avec labels et priorités</li><li>Assignation des responsabilités aux membres</li><li>Suivi de l'avancement et des deadlines</li><li>Organisation en mode agile avec sprints</li></ul></div>
+  </div>
+  <div class="highlight"><p>L'Issue Tracking transforme GitLab en <strong>véritable outil de gestion de projet</strong> : plus besoin de jongler entre Jira, Trello et votre dépôt de code — tout est au même endroit.</p></div>
+</div>
+
+<!-- S11 -->
+<div class="divider"></div>
+<div class="wrap" id="s11">
+  <div class="sec-num">11</div>
+  <h2 class="sec-title">DevSecOps : La <span>sécurité intégrée</span></h2>
+  <p class="sec-intro">La sécurité est un enjeu majeur. GitLab intègre des outils qui font de la sécurité un processus continu, tissé dans chaque phase du pipeline.</p>
+  <div class="sec-cards">
+    <div class="sec-card"><div class="ico">🔍</div><h4>SAST</h4><p>Analyse statique du code source pour détecter les failles avant toute exécution.</p></div>
+    <div class="sec-card"><div class="ico">🌐</div><h4>DAST</h4><p>Tests dynamiques en conditions réelles pour détecter les vulnérabilités en runtime.</p></div>
+    <div class="sec-card"><div class="ico">📦</div><h4>Dependency Scanning</h4><p>Analyse des bibliothèques tierces et alertes sur les CVE connues.</p></div>
+    <div class="sec-card"><div class="ico">🐳</div><h4>Container Scanning</h4><p>Inspection des images Docker pour détecter les failles système.</p></div>
+    <div class="sec-card"><div class="ico">🔑</div><h4>Secret Detection</h4><p>Prévention des fuites de tokens, mots de passe et clés API dans le code.</p></div>
+  </div>
+  <div class="highlight" style="margin-top:24px"><p>La sécurité n'est plus une étape finale — c'est le principe <strong>"Shift Left Security"</strong> : détecter les problèmes au plus tôt, là où ils coûtent le moins cher à corriger.</p></div>
+</div>
+
+<!-- S12 -->
+<div class="divider"></div>
+<div class="wrap" id="s12">
+  <div class="sec-num">12</div>
+  <h2 class="sec-title">Intégration avec <span>Kubernetes</span></h2>
+  <p class="sec-intro">GitLab peut être connecté à un cluster Kubernetes pour des déploiements automatisés, scalables et hautement disponibles.</p>
+  <div class="k8s-grid">
+    <div class="k8s-card"><div class="num">K8s</div><h4>Déploiements conteneurisés</h4><p>Déployez automatiquement des applications sur des clusters Kubernetes depuis vos pipelines GitLab.</p></div>
+    <div class="k8s-card"><div class="num">⬆️</div><h4>Gestion de la montée en charge</h4><p>Kubernetes adapte automatiquement les ressources selon la charge, orchestré par GitLab.</p></div>
+    <div class="k8s-card"><div class="num">HA</div><h4>Haute disponibilité</h4><p>Disponibilité maximale grâce aux mécanismes de réplication et failover de Kubernetes.</p></div>
+  </div>
+  <div class="highlight" style="margin-top:24px"><p>La fonctionnalité <strong>Auto DevOps</strong> simplifie cette configuration en détectant automatiquement le langage et en configurant un pipeline optimal — sans écrire une seule ligne de YAML.</p></div>
+</div>
+
+<!-- S13 -->
+<div class="divider"></div>
+<div class="wrap" id="s13">
+  <div class="sec-num">13</div>
+  <h2 class="sec-title">Gestion des <span>rôles et permissions</span></h2>
+  <p class="sec-intro">GitLab propose plusieurs niveaux d'accès granulaires, essentiels dans un contexte professionnel pour assurer la gouvernance du projet.</p>
+  <table class="roles-table">
+    <thead><tr><th>Rôle</th><th>Lecture</th><th>Push code</th><th>Merge</th><th>Administration</th></tr></thead>
+    <tbody>
+      <tr><td><span class="role-badge r5">Guest</span></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="role-badge r4">Reporter</span></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="role-badge r3">Developer</span></td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="role-badge r2">Maintainer</span></td><td>✅</td><td>✅</td><td>✅</td><td>Partielle</td></tr>
+      <tr><td><span class="role-badge r1">Owner</span></td><td>✅</td><td>✅</td><td>✅</td><td>✅ Complète</td></tr>
+    </tbody>
+  </table>
+  <div class="highlight" style="margin-top:28px"><p>Cette gestion fine permet de <strong>protéger les branches principales</strong>, limiter les actions critiques aux profils habilités, et assurer une meilleure gouvernance dans un cadre professionnel.</p></div>
+</div>
+
+<!-- S14 -->
+<div class="divider"></div>
+<div class="wrap" id="s14">
+  <div class="sec-num">14</div>
+  <h2 class="sec-title">Cas d'usage <span>concret</span></h2>
+  <p class="sec-intro">Imaginons une entreprise développant une application web. Voici comment GitLab orchestre l'intégralité du processus de bout en bout.</p>
+  <div class="case-steps">
+    <div class="cs"><div class="cs-dot"></div><div class="cs-num">1</div><div><h4>Un développeur implémente une nouvelle fonctionnalité</h4><p>Il travaille sur une branche dédiée, isolée de la branche principale. Ses commits réguliers sont sauvegardés et versionnés automatiquement.</p></div></div>
+    <div class="cs"><div class="cs-dot"></div><div class="cs-num">2</div><div><h4>Il soumet une Merge Request</h4><p>La MR propose l'intégration du code. Elle déclenche automatiquement le pipeline CI/CD et notifie les reviewers assignés.</p></div></div>
+    <div class="cs"><div class="cs-dot"></div><div class="cs-num">3</div><div><h4>Les tests sont lancés automatiquement</h4><p>Build, tests unitaires, analyse de sécurité — tout s'exécute sans intervention. Les résultats s'affichent directement dans la Merge Request.</p></div></div>
+    <div class="cs"><div class="cs-dot"></div><div class="cs-num">4</div><div><h4>Le code est validé par un responsable</h4><p>Un tech lead examine le diff, laisse des commentaires, approuve ou demande des corrections. L'historique est entièrement traçable.</p></div></div>
+    <div class="cs"><div class="cs-dot"></div><div class="cs-num">5</div><div><h4>L'application est déployée automatiquement</h4><p>Après approbation et merge, le déploiement en production se déclenche sans manipulation manuelle.</p></div></div>
+  </div>
+  <div class="highlight"><p>Tout le processus est <strong>traçable, automatisé et sécurisé</strong>. Chaque décision, test et déploiement est enregistré et auditable à tout moment.</p></div>
+</div>
+
+<!-- S15 -->
+<div class="divider"></div>
+<div class="wrap" id="s15">
+  <div class="sec-num">15</div>
+  <h2 class="sec-title">Avantages <span>stratégiques</span></h2>
+  <p class="sec-intro">L'utilisation de GitLab apporte des bénéfices concrets et mesurables pour les équipes et les organisations.</p>
+  <div class="bento">
+    <div class="b-card wide"><div class="b-n">01</div><h3>Meilleure organisation du travail</h3><p>Code, tâches, pipelines et documentation centralisés dans une seule plateforme. Les équipes gagnent un temps précieux en supprimant les allers-retours entre outils disparates et les pertes de contexte.</p></div>
+    <div class="b-card"><div class="b-n">02</div><h3>Réduction des délais</h3><p>Des livraisons plus fréquentes et plus sûres grâce à l'automatisation des étapes répétitives.</p></div>
+    <div class="b-card"><div class="b-n">03</div><h3>Qualité du code améliorée</h3><p>Tests systématiques et revue obligatoire élèvent le standard de qualité global.</p></div>
+    <div class="b-card"><div class="b-n">04</div><h3>Automatisation fiable</h3><p>Les pipelines s'exécutent identiquement à chaque fois, sans imprévisibilité manuelle.</p></div>
+    <div class="b-card wide"><div class="b-n">05</div><h3>Meilleure sécurité — Moins de risques, plus d'efficacité</h3><p>La détection proactive des vulnérabilités à chaque étape réduit la surface d'attaque. Pour une entreprise, cela se traduit par moins d'incidents critiques et une conformité plus facile à maintenir.</p></div>
+  </div>
+</div>
+
+<!-- S16 CONCLUSION -->
+<div class="divider" style="margin-bottom:60px"></div>
+<div class="conclusion-banner" id="s16">
+  <div style="display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--orange);margin-bottom:20px;"><span style="display:block;width:18px;height:2px;background:var(--orange);border-radius:2px"></span>16 — Conclusion</div>
+  <h2>GitLab, bien plus qu'un outil — <span>une stratégie</span></h2>
+  <p>GitLab représente aujourd'hui bien plus qu'un simple outil de gestion de code. C'est une plateforme complète qui centralise le développement, automatise les processus, renforce la sécurité et facilite la collaboration. Dans un monde où la rapidité et la fiabilité sont essentielles, GitLab constitue un outil stratégique pour les entreprises modernes.</p>
+  <div class="tags">
+    <span class="tag">DevOps</span><span class="tag">CI/CD</span><span class="tag">GitLab Runner</span>
+    <span class="tag">DevSecOps</span><span class="tag">Kubernetes</span><span class="tag">Merge Requests</span>
+    <span class="tag">YAML Pipelines</span><span class="tag">Container Registry</span>
+    <span class="tag">Issue Tracking</span><span class="tag">Auto DevOps</span>
+  </div>
+</div>
+
+</div><!-- /page-main -->
+
+<!-- ═══ PAGE ÉQUIPE ═══ -->
+<div id="page-team" class="page">
+  <div class="team-hero">
+    <div class="team-hero-bg"></div>
+    <div class="badge">✦ Notre équipe</div>
+    <h1>Les personnes derrière<br><em>cette présentation</em></h1>
+    <p>Étudiants passionnés par le DevOps et les technologies modernes</p>
+    <div style="margin-top:24px;position:relative;z-index:1"><button class="btn-o" onclick="showPage('main')">← Retour à la présentation</button></div>
+  </div>
+  <div class="team-grid">
+    <!-- ✏️ REMPLISSEZ : remplacez "?" par une initiale, et mettez à jour le nom, rôle et description -->
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#FC6D26,#d95a18)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#6B4FBB,#8b6fd4)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#0891b2,#38bdf8)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#059669,#34d399)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#0891b2,#38bdf8)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+    <div class="m-card"><div class="m-avatar" style="background:linear-gradient(135deg,#059669,#34d399)">?</div><div class="m-name">Prénom Nom</div><div class="m-role">Rôle</div><div class="m-desc m-placeholder">Ajoutez une courte présentation ici</div></div>
+  </div>
+</div>
+
+<script>
+function showPage(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+n).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));document.getElementById('nav-'+n)?.classList.add('active');}
+function go(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});},{threshold:.07});
+document.querySelectorAll('.card,.arch-step,.p-step,.sec-card,.k8s-card,.b-card,.cs,.m-card,.collab-box,.vs-box').forEach(el=>{el.style.opacity='0';el.style.transform='translateY(18px)';el.style.transition='opacity .5s ease,transform .5s ease';obs.observe(el);});
+</script>
+</body>
+</html>
